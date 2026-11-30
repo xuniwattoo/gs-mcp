@@ -1,6 +1,6 @@
 # Global Shopaholics MCP server
 
-[![Global Shopaholics MCP connector](https://glama.ai/mcp/connectors/io.github.xuniwattoo/gs-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.xuniwattoo/gs-mcp)
+[![Global Shopaholics MCP connector](https://glama.ai/mcp/connectors/io.github.xuniwattoo/gs-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.xuniwattoo/gs-mcp) [![xuniwattoo/gs-mcp MCP server](https://glama.ai/mcp/servers/xuniwattoo/gs-mcp/badges/score.svg)](https://glama.ai/mcp/servers/xuniwattoo/gs-mcp)
 
 A public, remote [Model Context Protocol](https://modelcontextprotocol.io) server that lets any AI agent (Claude, ChatGPT, Cursor, Grok, …) help a person anywhere **buy from any US store and ship it through Global Shopaholics (GS)**.
 
