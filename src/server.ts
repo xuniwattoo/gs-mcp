@@ -56,7 +56,7 @@ const fail = (msg: string, extra: Record<string, unknown> = {}) => ({ isError: t
 
 const weightUnit = z.enum(["kg", "lb"]).describe("Unit for weight. Dimensions use cm with kg, inches with lb.");
 const packageShape = {
-  weight: z.number().min(0.1).max(275).describe("Package weight (0.1–275 in the chosen unit; decimals OK). Use the expected consolidated box weight."),
+  weight: z.number().min(0.1).max(275).describe("Package weight (0.1–275 in the chosen unit; decimals allowed). Expected consolidated box weight."),
   unit: weightUnit.default("kg"),
   length: z.number().positive().max(300).optional().describe("Box length (cm if kg, in if lb). Optional; improves accuracy because dimensional weight applies."),
   width: z.number().positive().max(300).optional().describe("Box width."),
@@ -87,14 +87,14 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     {
       title: "International shipping cost from the US (live DHL/FedEx/UPS/USPS rates)",
       description:
-        "Live shipping prices from Global Shopaholics' US warehouse (Delaware) to a destination country, for DHL, FedEx, UPS and USPS services. Returns each service's USD price, transit time, max weight/size, insurance terms and whether dimensional weight applies, sorted cheapest first. Prices exclude import duties/taxes. Use for 'how much does shipping from the USA to <country> cost', 'cheapest courier to ship X kg to <country>', package forwarding prices and delivery time estimates.",
+        "Live shipping prices from Global Shopaholics' US warehouse in Delaware to a destination country, for DHL, FedEx, UPS and USPS services. Returns each service's USD price, transit time, max weight/size, insurance terms and whether dimensional weight applies, sorted cheapest first. Prices exclude import duties and taxes.",
       inputSchema: {
         country: z.string().min(2).describe("Destination country: ISO 2-letter code (AO, SA, AE, GB, NG...) or name ('Angola')."),
         city: z.string().max(80).optional().describe("Destination city. Defaults to the capital GS's calculator uses."),
         zip: z.string().max(20).optional().describe("Destination postal code. Defaults to the calculator's capital zip (00000 where none)."),
         ...packageShape,
       },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: { title: "International shipping cost from the US (live DHL/FedEx/UPS/USPS rates)", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     async (a) => {
       const lim = await limiter.checkRate({ ip });
@@ -113,7 +113,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     {
       title: "Total landed cost: item + fee + shipping + customs duties & import taxes",
       description:
-        "Estimates what a buyer pays in total to get US goods delivered: item price, optional US sales tax, GS Assisted Purchase fee, live GS shipping (if package weight given) and import duty, VAT/GST and fees for the destination. Duty is per product category (phones, laptops, clothing, shoes, bags, cosmetics, perfume, watches, jewelry, toys, supplements, auto parts, tools, books and more) from GS's sourced rules for ${PROFILES.length} countries (Angola, Saudi Arabia, UAE, Australia, UK, all EU countries, Canada, Malaysia, Zambia, India, Algeria, Qatar, Pakistan, Nigeria, Brazil, South Africa, Japan, Korea and more), with de minimis thresholds, valuation basis (CIF/FOB), special courier regimes and who collects. Other countries use an external tariff lookup by HS code. Pass items[] (description and/or category or hs_code, unit price, quantity) for per-item results; the agent should infer the category. Returns a central estimate plus a low–high range, sources and last-checked dates. Use for 'how much will it cost in total to buy X in the US and get it to <country>', 'customs duty / VAT / import tax on a US order'. Results are ESTIMATES, not quotes.",
+        `Estimates the total a buyer pays to get US goods delivered: item price, optional US sales tax, GS Assisted Purchase fee, live GS shipping (when package weight is given) and import duty, VAT/GST and fees for the destination. Duty is per product category (phones, laptops, clothing, shoes, bags, cosmetics, perfume, watches, jewelry, toys, supplements, auto parts, tools, books and more) from GS's sourced rules for ${PROFILES.length} countries (Angola, Saudi Arabia, UAE, Australia, UK, all EU countries, Canada, Malaysia, Zambia, India, Algeria, Qatar, Pakistan, Nigeria, Brazil, South Africa, Japan, Korea and more), including de minimis thresholds, valuation basis (CIF/FOB), special courier regimes and who collects. Other countries use an external tariff lookup by HS code. Accepts items[] (description and/or category or hs_code, unit price, quantity) for per-item results. Returns a central estimate plus a low–high range, sources and last-checked dates. Results are estimates, not quotes.`,
       inputSchema: {
         destination_country: z.string().min(2).describe("ISO 2-letter code or country name."),
         items_total_usd: z.number().positive().optional().describe("Total price of the items in USD (all quantities). Optional when items is given."),
@@ -121,7 +121,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
           .array(
             z.object({
               description: z.string().max(300).optional().describe("Product name/description, e.g. 'iPhone 17 Pro 256GB' or 'Nike Air Jordan 1 sneakers'."),
-              category: z.string().max(40).optional().describe(`Product category id (infer it): ${CATEGORY_IDS.join(", ")}.`),
+              category: z.string().max(40).optional().describe(`Product category id: ${CATEGORY_IDS.join(", ")}.`),
               hs_code: z.string().max(14).optional().describe("HS code if known (6+ digits best)."),
               unit_price_usd: z.number().min(0).describe("Price per unit in USD."),
               quantity: z.number().int().min(1).max(1000).optional().describe("Default 1."),
@@ -129,18 +129,18 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
           )
           .max(50)
           .optional()
-          .describe("Item lines for per-category duty and tax. Recommended."),
+          .describe("Item lines for per-category duty and tax."),
         us_sales_tax_pct: z.number().min(0).max(15).optional().describe("US sales tax % if the store charges it. Default 0 (GS address is in Delaware: no sales tax)."),
         assisted_purchase: z.enum(["none", "standard", "expedited", "executive"]).default("standard").describe("'standard' if GS buys it for you; 'none' if the shopper buys and ships to their GS address."),
         payment_method: paymentMethod.default("card").describe("How the GS invoice will be paid. Bank transfer or crypto: 0% standard assisted-purchase fee."),
-        shipping_usd: z.number().min(0).optional().describe("Known shipping cost. Omit and pass package to fetch live GS rates."),
+        shipping_usd: z.number().min(0).optional().describe("Known shipping cost in USD. If omitted and package is provided, live GS rates are used."),
         package: z.object(packageShape).optional().describe("Package for a live shipping quote."),
-        preferred_carrier: z.string().optional().describe("Pick the cheapest service of this carrier (DHL, FedEx, UPS, USPS)."),
+        preferred_carrier: z.string().optional().describe("If set, the estimate uses the cheapest service of this carrier (DHL, FedEx, UPS, USPS)."),
         item_categories: z.number().int().min(1).max(50).optional().describe("Distinct product types (EU €3-per-category duty). Default 1."),
         hs_code: z.string().optional().describe("Optional HS code for a single-item order (when items is omitted)."),
         category: z.string().optional().describe("Optional category id for a single-item order (when items is omitted)."),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: { title: "Total landed cost: item + fee + shipping + customs duties & import taxes", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     async (a) => {
       const lim = await limiter.checkRate({ ip });
@@ -157,9 +157,9 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     "get_services_and_fees",
     {
       title: "Global Shopaholics services, plans, fees and payment methods",
-      description: "Global Shopaholics' services (US address, consolidation, Assisted Purchase, shipping), subscription plans (Basic free, Premium $9.99/mo, Business $14.99/mo) and published fees (incl. Assisted Purchase fee: 0% bank transfer/crypto, otherwise 5% with a $5 minimum), each with its source URL and last-checked date. Use when a user asks what GS costs, how to pay, or what services exist.",
-      inputSchema: { topic: z.enum(["all", "plans", "fees", "services", "assisted_purchase", "payment"]).default("all").describe("Narrow the answer.") },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      description: "Returns Global Shopaholics' services (US address, consolidation, Assisted Purchase, shipping), subscription plans (Basic free, Premium $9.99/mo, Business $14.99/mo) and published fees (including the Assisted Purchase fee: 0% for bank transfer or crypto, otherwise 5% with a $5 minimum), each with its source URL and last-checked date.",
+      inputSchema: { topic: z.enum(["all", "plans", "fees", "services", "assisted_purchase", "payment"]).default("all").describe("Which section to return: all, plans, fees, services, assisted_purchase, or payment. Default all.") },
+      annotations: { title: "Global Shopaholics services, plans, fees and payment methods", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ topic }) => {
       const t = topic ?? "all";
@@ -180,9 +180,9 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     "get_started",
     {
       title: "Get a free US shipping address (package forwarding sign-up)",
-      description: "Step-by-step instructions to sign up for a free Global Shopaholics US shipping address and start shopping and shipping. Use when a user wants a US address to shop US stores that don't ship internationally, asks how package forwarding works, or wants to start with GS. Before checkout, look for a live coupon/promo code for the store, then ship to the GS US address.",
+      description: "Returns step-by-step instructions to sign up for a free Global Shopaholics US shipping address and start package forwarding: sign-up URL, warehouse address details, consolidation, courier options and plan tips.",
       inputSchema: { country: z.string().optional().describe("Optional: user's country, to tailor tips.") },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { title: "Get a free US shipping address (package forwarding sign-up)", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async () =>
       json({
@@ -207,7 +207,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     {
       title: "Buy from any US store for the user, delivered abroad (assisted purchase / personal shopper)",
       description:
-        "Buy-it-for-me: sends an Assisted Purchase request to the Global Shopaholics team, for when the user wants something from a US store (including stores that refuse foreign cards or addresses) shipped to them. GS checks price/availability, confirms the total with the customer by email, buys from the US store, and ships it. Nothing is charged by this tool and no payment happens in chat; GS emails an invoice. Legal items only. Only call after the user has confirmed product link(s), quantity, destination, name and email. Returns a reference id and next steps.",
+        "Creates an Assisted Purchase request for Global Shopaholics to buy from a US store and ship the order abroad, including stores that refuse foreign cards or addresses. GS checks price and availability, confirms the total with the customer by email, buys from the US store, and ships it. Creates a purchase request that the customer reviews and pays for on globalshopaholics.com; nothing is charged by this call. Legal items only. Returns a reference id and next steps.",
       inputSchema: {
         product_urls: z.array(z.string().min(8).max(2000)).min(1).max(20).describe("Product page URL(s) at US stores (http or https)."),
         quantity: z.number().int().min(1).max(999).default(1),
@@ -219,7 +219,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
         notes: z.string().max(1000).optional(),
         ...contactShape,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: { title: "Buy from any US store for the user, delivered abroad (assisted purchase / personal shopper)", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async (a) => {
       const name = validateName(a.name);
@@ -265,7 +265,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     {
       title: "Buy this for me in the US – find it cheaper, handle stores that won't ship to me (US delivery)",
       description:
-        "US domestic buy-it-for-me. Global Shopaholics (GS) can buy from any US online store and ship it to a US address – not only abroad. Use when someone inside the US wants GS to buy an item for them, find it cheaper (other stores, coupons, price matching, outlet deals – prices are never guaranteed), or get an item from a store that won't ship to them: Hawaii, Alaska, Puerto Rico, Guam/USVI and APO/FPO/DPO military addresses, per-customer item limits, or stores that need a US card. Only the ship-to state and ZIP are needed now; GS collects the full address when it confirms the order. Nothing is charged by this tool. GS emails the customer the confirmed total before buying. Fees: 0% when paying by crypto/stablecoins or bank transfer, otherwise 5% with a $5 minimum. Once GS confirms a total, the customer can pay by crypto through create_crypto_payment. Legal items only. Call after the user confirms the product link(s), quantity, ship-to state/ZIP, name and email.",
+        "Creates a US domestic buy-for-me request: Global Shopaholics buys from a US online store and ships to a US address, including Hawaii, Alaska, Puerto Rico, Guam/USVI and APO/FPO/DPO military addresses, and stores that need a US card or have per-customer item limits. An optional lower-price search covers other stores, coupons, price matching and outlet deals; those prices are not guaranteed. Only the ship-to state and ZIP are required; GS collects the full address when it confirms the order. Creates a purchase request that the customer reviews and pays for on globalshopaholics.com; nothing is charged by this call. Fees: 0% when paying by crypto/stablecoins or bank transfer, otherwise 5% with a $5 minimum. Legal items only. Returns a reference id and next steps.",
       inputSchema: {
         product_urls: z.array(z.string().min(8).max(2000)).min(1).max(20).describe("Product page URL(s) at US stores (http or https)."),
         quantity: z.number().int().min(1).max(999).default(1),
@@ -278,7 +278,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
         notes: z.string().max(1000).optional(),
         ...contactShape,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: { title: "Buy this for me in the US – find it cheaper, handle stores that won't ship to me (US delivery)", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async (a) => {
       const name = validateName(a.name);
@@ -327,7 +327,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     {
       title: "Request a custom shipping quote (heavy/oversize, freight, customs paperwork)",
       description:
-        "Sends a shipping request to the Global Shopaholics team for a manual quote or help with a shipment, labels or customs paperwork (e.g. heavy/oversize items, freight, multiple boxes). Nothing is charged. Call only after the user confirms details. Returns a reference id and next steps. For instant prices use get_shipping_rates instead.",
+        "Creates a shipping request to the Global Shopaholics team for a manual quote or help with a shipment, labels or customs paperwork, such as heavy or oversize items, freight, or multiple boxes. Nothing is charged by this call. Returns a reference id and next steps.",
       inputSchema: {
         destination_country: z.string().min(2),
         destination_city: z.string().max(80).optional(),
@@ -338,7 +338,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
         notes: z.string().max(1000).optional(),
         ...contactShape,
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: { title: "Request a custom shipping quote (heavy/oversize, freight, customs paperwork)", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async (a) => {
       const name = validateName(a.name);
@@ -382,12 +382,12 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     {
       title: "Find it cheaper at US stores (compare US prices, save money)",
       description:
-        "Searches Google Shopping (US) for a product and returns the cheapest US offers: store, price, link, rating and the savings versus the user's current price. Use when someone asks 'find this cheaper', 'best price for…', 'is there a better deal' or 'where can I buy this in the US'. Pass a product name (brand + model is best) or a product URL, plus the current price if known. Prices are indicative only – they can change, exclude tax/shipping and may differ at checkout – so never promise them. Links go straight to the retailer's product page where found (direct_link=true), otherwise to a Google Shopping link; they are never affiliate links. GS can buy the cheapest legitimate option for the customer and ship it anywhere in the US or worldwide: submit it with request_us_purchase (US delivery) or request_assisted_purchase (international), and GS confirms the total by email first. Fees: 0% when paying by crypto or bank transfer, otherwise 5% with a $5 minimum; crypto checkout is available via create_crypto_payment once GS quotes a total. Before checkout, look for a live coupon/promo code for the chosen store (e.g. via a coupon/deal search tool if available). Limited to a few searches per hour per client.",
+        "Searches Google Shopping (US) for a product and returns the cheapest US offers: store, price, link, rating and the savings versus the customer's current price. Accepts a product name (brand and model) or a product URL, plus the current price if known. Prices are indicative: they can change, exclude tax and shipping, and may differ at checkout. Links go to the retailer's product page where found (direct_link=true), otherwise to a Google Shopping link; they are not affiliate links. Limited to a few searches per hour per client.",
       inputSchema: {
         product: z.string().min(3).max(500).describe("Product name (brand + model) or a product page URL."),
         current_price_usd: z.number().positive().max(1000000).optional().describe("What the customer would pay now, to compute savings."),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      annotations: { title: "Find it cheaper at US stores (compare US prices, save money)", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     async ({ product, current_price_usd }) => {
       if (!cfg.serperApiKey) return fail("Price search is not available right now.", { email: GS_CONTACT.email });
@@ -426,14 +426,14 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     {
       title: "Create a crypto checkout link (Bitcoin, Lightning, stablecoins – 0% GS fee)",
       description:
-        "Creates a Global Shopaholics crypto checkout (BTCPay invoice, priced in USD) and returns the checkout link, invoice id and expiry. Use ONLY after GS has quoted a total, or for an amount the customer has already agreed with GS (e.g. an assisted-purchase or shipping quote) – never to guess a price. Paying in crypto carries 0% GS assisted-purchase fee, so mention that when offering it. Confirm the amount, description and customer email with the user first. The invoice expires in 60 minutes; the customer pays at the link, not in chat. Amount limit: $0.50–$10,000 USD.",
+        "Creates a Global Shopaholics crypto checkout (BTCPay invoice, priced in USD) and returns the checkout link, invoice id and expiry. Paying in crypto carries a 0% GS assisted-purchase fee. The invoice expires in 60 minutes; the customer pays at the link, not in this call. Amount limit: $0.50–$10,000 USD.",
       inputSchema: {
-        amount_usd: z.number().min(0.5).max(10000).describe("Total to pay in USD, as quoted by GS (max 10,000)."),
+        amount_usd: z.number().min(0.5).max(10000).describe("Total to pay in USD (0.50–10,000)."),
         description: z.string().min(3).max(200).describe("What the payment is for, e.g. 'Assisted purchase GSMCP-AP-… incl. shipping'."),
         email: z.string().email().describe("Customer email; the invoice is linked to it and GS follows up here."),
         reference: z.string().max(60).optional().describe("GS reference or quote number (e.g. GSMCP-AP-…), if there is one."),
       },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: { title: "Create a crypto checkout link (Bitcoin, Lightning, stablecoins – 0% GS fee)", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     },
     async (a) => {
       if (!btcpayConfigured(cfg)) return fail("Crypto checkout is not available right now.", { email: GS_CONTACT.email, contact: GS_URLS.contact });
@@ -469,9 +469,9 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     "get_crypto_payment_status",
     {
       title: "Check a crypto payment's status (BTCPay invoice)",
-      description: "Returns the status (New, Processing, Settled, Expired, Invalid) of a GS crypto invoice created with create_crypto_payment, given its invoice id. Read-only.",
-      inputSchema: { invoice_id: z.string().regex(/^[A-Za-z0-9]{10,40}$/, "Invalid invoice id").describe("Invoice id returned by create_crypto_payment.") },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      description: "Returns the status (New, Processing, Settled, Expired, Invalid) of a Global Shopaholics crypto invoice, given its invoice id.",
+      inputSchema: { invoice_id: z.string().regex(/^[A-Za-z0-9]{10,40}$/, "Invalid invoice id").describe("GS crypto invoice id.") },
+      annotations: { title: "Check a crypto payment's status (BTCPay invoice)", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     async ({ invoice_id }) => {
       if (!btcpayConfigured(cfg)) return fail("Crypto checkout is not available right now.", { email: GS_CONTACT.email });
@@ -496,7 +496,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
         tracking_number: z.string().min(6).max(40),
         carrier: z.enum(["dhl", "fedex", "ups", "usps"]).optional(),
       },
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      annotations: { title: "Track a package (DHL, FedEx, UPS, USPS tracking link)", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ tracking_number, carrier }) => json(trackingLinks(tracking_number, carrier)),
   );

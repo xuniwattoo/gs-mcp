@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { handleRequest } from "../src/http.js";
 import { LLMS_TXT, serverCard } from "../src/discovery.js";
 import { SERVER_VERSION } from "../src/server.js";
+import { PROFILES } from "../src/data/duty/profiles.js";
 
 const H = { "content-type": "application/json", accept: "application/json, text/event-stream" };
 const get = (path: string, env: any = {}) => handleRequest(new Request(`https://mcp.globalshopaholics.com${path}`), env);
@@ -58,6 +59,7 @@ describe("tool metadata for agent directories (ChatGPT/Claude)", () => {
     expect(tools.length).toBe(11);
     for (const t of tools) {
       expect(t.title, t.name).toBeTruthy();
+      expect(t.annotations.title, t.name).toBe(t.title);
       expect(typeof t.annotations.readOnlyHint, t.name).toBe("boolean");
       expect(t.annotations.destructiveHint, t.name).toBe(false);
       expect(typeof t.annotations.openWorldHint, t.name).toBe("boolean");
@@ -69,5 +71,28 @@ describe("tool metadata for agent directories (ChatGPT/Claude)", () => {
     const res = await handleRequest(new Request("http://x/mcp", { method: "POST", headers: H, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) }));
     const all = ((await res.json()) as any).result.tools.map((t: any) => `${t.title} ${t.description}`).join(" ").toLowerCase();
     for (const kw of ["us store", "shipping", "customs dut", "import tax", "package forwarding", "track"]) expect(all).toContain(kw);
+  });
+  it("tool and input descriptions are factual, with the real country count", async () => {
+    const res = await handleRequest(new Request("http://x/mcp", { method: "POST", headers: H, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) }));
+    const tools = ((await res.json()) as any).result.tools as any[];
+    const names = tools.map((t) => t.name);
+    const collect = (node: unknown, out: string[] = []): string[] => {
+      if (node && typeof node === "object") {
+        if (typeof (node as any).description === "string") out.push((node as any).description);
+        for (const v of Object.values(node as object)) collect(v, out);
+      }
+      return out;
+    };
+    const banned = /the agent should|Only call after|Call after the user|Call only after|Use ONLY after|never promise them|deal search tool|Use when a user|Use when someone|\$\{PROFILES\.length\}/;
+    for (const t of tools) {
+      const blob = collect(t).join("\n");
+      expect(blob, t.name).not.toMatch(banned);
+      for (const other of names) {
+        if (other !== t.name) expect(blob, `${t.name} mentions ${other}`).not.toContain(other);
+      }
+    }
+    const landed = tools.find((t) => t.name === "estimate_landed_cost");
+    expect(landed.description).toContain(`from GS's sourced rules for ${PROFILES.length} countries`);
+    expect(landed.description).not.toContain("${PROFILES.length}");
   });
 });
