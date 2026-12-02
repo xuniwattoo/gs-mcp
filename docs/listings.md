@@ -4,6 +4,7 @@
 - URL: https://mcp.globalshopaholics.com/mcp (Streamable HTTP, no auth)
 - Repo: https://github.com/xuniwattoo/gs-mcp
 - Website: https://globalshopaholics.com/mcp/
+- Privacy: https://mcp.globalshopaholics.com/privacy
 - Icon: https://globalshopaholics.com/wp-content/uploads/2026/09/cropped-Favicon-192x192.png
 - Category: Shopping / E-commerce / Logistics
 - Tags: shipping, package forwarding, US shopping, customs duties, landed cost, personal shopper

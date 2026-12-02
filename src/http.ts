@@ -5,6 +5,7 @@ import { createServer, SERVER_NAME, SERVER_VERSION, type ServerDeps } from "./se
 import { discoveryResponse } from "./discovery.js";
 import { describeMessage, readStats, recordUsage, responseOk, timingSafeEq, uaFamily, type UsageEvent } from "./lib/usage.js";
 import { imageResponse, landingResponse, selfOrigin, wantsHtml } from "./landing.js";
+import { isPrivacyPath, privacyResponse } from "./privacy.js";
 
 function cors(cfg: Config, req: Request): Record<string, string> {
   const origin = req.headers.get("origin");
@@ -49,6 +50,7 @@ export async function handleRequest(req: Request, env: EnvRecord = {}, deps: Ser
     if (img) return img;
   }
   if (isGet && url.pathname === "/" && wantsHtml(req, url)) return landingResponse(origin, req.method);
+  if (isGet && isPrivacyPath(url.pathname)) return privacyResponse(origin, req.method);
 
   if (url.pathname === "/" || url.pathname === "/health") {
     const mcpUrl = `${origin}/mcp`;
@@ -63,6 +65,7 @@ export async function handleRequest(req: Request, env: EnvRecord = {}, deps: Ser
         server_card: `${origin}/mcp/server-card`,
         llms_txt: `${origin}/llms.txt`,
         homepage: `${origin}/`,
+        privacy_policy: `${origin}/privacy`,
         limiter: deps.limiterBackend ?? (deps.limiter ? "custom" : "memory"),
         limiter_ok: deps.limiterStatus ? deps.limiterStatus.ok : undefined,
         rate_limit_per_hour: cfg.rateLimitPerHour,

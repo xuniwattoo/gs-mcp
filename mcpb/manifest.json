@@ -47,7 +47,7 @@
   ],
   "keywords": ["shipping", "package forwarding", "US shopping", "customs duties", "international shipping", "personal shopper"],
   "license": "MIT",
-  "privacy_policies": ["https://globalshopaholics.com/privacy-policy/"],
+  "privacy_policies": ["https://mcp.globalshopaholics.com/privacy"],
   "compatibility": {
     "platforms": ["darwin", "win32", "linux"],
     "runtimes": { "node": ">=18.0.0" }

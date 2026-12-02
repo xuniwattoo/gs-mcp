@@ -17,6 +17,7 @@ export const GS_URLS = {
   returnPolicy: "https://globalshopaholics.com/return-policy/",
   shipmentCancellation: "https://globalshopaholics.com/shipment-cancellation/",
   contact: "https://globalshopaholics.com/contact-us/",
+  privacy: "https://mcp.globalshopaholics.com/privacy",
 } as const;
 
 export const GS_CONTACT = {

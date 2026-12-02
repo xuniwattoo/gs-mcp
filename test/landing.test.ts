@@ -32,6 +32,7 @@ describe("landing page at /", () => {
     expect(h).toContain("global-shopaholics.mcpb");
     expect(h).toContain("https://globalshopaholics.com/mcp/");
     expect(h).toContain("https://github.com/xuniwattoo/gs-mcp");
+    expect(h).toContain("https://mcp.globalshopaholics.com/privacy");
     expect(h).not.toMatch(/<script[^>]+src=/i); // no external JS
     const visible = h.replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
     expect(visible).not.toMatch(/\bfees?\b|\d\s*%|\$\s?\d|minimum/i); // fee is not mentioned
@@ -94,7 +95,7 @@ describe("https self URLs", () => {
   });
   it("status JSON self URLs are https", async () => {
     const j = (await (await req("/?format=json")).json()) as any;
-    for (const k of ["mcp_endpoint", "server_card", "llms_txt", "homepage"]) expect(j[k]).toMatch(/^https:\/\/mcp\.globalshopaholics\.com\//);
+    for (const k of ["mcp_endpoint", "server_card", "llms_txt", "homepage", "privacy_policy"]) expect(j[k]).toMatch(/^https:\/\/mcp\.globalshopaholics\.com\//);
   });
   it("never emits http:// self URLs from discovery docs on the custom domain", async () => {
     for (const p of ["/mcp/server-card", "/.well-known/ai-catalog.json", "/llms.txt"]) {

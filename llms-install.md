@@ -5,6 +5,7 @@ This is a **hosted, remote** MCP server. Nothing needs to be cloned, built or ru
 - Transport: Streamable HTTP
 - URL: `https://mcp.globalshopaholics.com/mcp`
 - Auth: none
+- Privacy policy: https://mcp.globalshopaholics.com/privacy
 
 ## Cline
 

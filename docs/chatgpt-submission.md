@@ -5,7 +5,7 @@ Server is already compatible: public HTTPS, no auth, every tool has a title and 
 
 Only a GS person can do these:
 
-1. **Publish a privacy policy** at `https://globalshopaholics.com/privacy-policy/` (today that URL redirects to the return policy). Required by the directory and referenced by the plugin and the .mcpb. It must cover what the MCP collects (name, email, phone, destination, product links sent to GS/GoHighLevel).
+1. **Privacy policy** is live at `https://mcp.globalshopaholics.com/privacy` (also `/privacy-policy` on that domain). Use this URL in the plugin, .mcpb and directory forms. Do not use `https://globalshopaholics.com/privacy-policy/`, which still redirects to the return policy.
 2. **OpenAI platform account** (platform.openai.com) for GS, with an organization. Complete **business verification** in Organization settings → Verification so the listing shows "Global Shopaholics". The owner submits (or grant "Apps Management Write").
 3. Open **Plugins** (platform.openai.com → Plugins) → *Upload new or existing plugin* → choose the verified identity → upload the ZIP.
 4. **MCPs → Connect**: URL `https://mcp.globalshopaholics.com/mcp`, authentication *None*. For **domain verification** the portal shows a token: send it to the bot (or run `npx wrangler secret put OPENAI_APPS_CHALLENGE` in the account bd278…); the Worker then serves it at `https://mcp.globalshopaholics.com/.well-known/openai-apps-challenge`.

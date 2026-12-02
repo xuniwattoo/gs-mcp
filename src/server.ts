@@ -188,6 +188,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
       json({
         signup_url: GS_URLS.signup,
         login_url: GS_URLS.login,
+        privacy_url: GS_URLS.privacy,
         steps: [
           `Sign up free at ${GS_URLS.signup} and verify your email. Your US address (GS warehouse, New Castle, Delaware – no state sales tax) is ready immediately; your personal suite number appears in your dashboard.`,
           "Shop any US online store and enter your GS address at checkout. Orders arrive at the warehouse and appear in your account (usually within 12–16 business hours of arrival).",
@@ -197,7 +198,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
         ],
         tips: ["Check shipping cost first with get_shipping_rates.", COUPON_HINT, "Import duty/VAT in your country may still apply (estimate_landed_cost).", "Premium ($9.99/mo) and Business ($14.99/mo) add cashback and longer storage."],
         app: "GS also has a mobile app (linked from globalshopaholics.com).",
-        sources: [GS_URLS.howItWorks, GS_URLS.faqs],
+        sources: [GS_URLS.howItWorks, GS_URLS.faqs, GS_URLS.privacy],
       }),
   );
 

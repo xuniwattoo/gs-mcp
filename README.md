@@ -120,7 +120,12 @@ curl -s -X POST https://mcp.globalshopaholics.com/mcp -H 'content-type: applicat
 - AI catalog: `https://mcp.globalshopaholics.com/.well-known/ai-catalog.json`
 - `https://mcp.globalshopaholics.com/llms.txt`
 - Official MCP Registry name: `io.github.xuniwattoo/gs-mcp` ([server.json](server.json))
+- Privacy policy: `https://mcp.globalshopaholics.com/privacy` (also `/privacy-policy`)
 - Copies for globalshopaholics.com: [`site-files/`](site-files)
+
+## Privacy
+
+The connector's privacy policy is at **`https://mcp.globalshopaholics.com/privacy`**. It covers what AI agents send for quotes and purchase requests (name, email, phone, destination, product links), that leads go to GS's CRM (GoHighLevel), crypto payments via our BTCPay server, that we never take card data in chat, and anonymous usage counting (no IPs, emails or tool arguments; 120-day retention).
 
 ## Configuration
 

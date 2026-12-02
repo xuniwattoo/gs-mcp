@@ -22,7 +22,7 @@
     "capabilities": ["Shipping rates", "Landed cost and duties", "Assisted purchase requests", "Package tracking"],
     "websiteURL": "https://globalshopaholics.com/mcp/",
     "supportURL": "https://globalshopaholics.com/contact-us/",
-    "privacyPolicyURL": "https://globalshopaholics.com/privacy-policy/",
+    "privacyPolicyURL": "https://mcp.globalshopaholics.com/privacy",
     "termsOfServiceURL": "https://globalshopaholics.com/terms-and-conditions/",
     "defaultPrompt": [
       "How much does it cost to ship a 5 kg box from the US to Nigeria?",

@@ -43,6 +43,7 @@ export const LLMS_TXT = `# Global Shopaholics
 - Server card: ${PUBLIC_MCP_URL}/server-card
 - Source and install guides: https://github.com/xuniwattoo/gs-mcp
 - Overview page: https://globalshopaholics.com/mcp/
+- Privacy policy: https://mcp.globalshopaholics.com/privacy
 
 Use it when a user wants to buy something from a US store and get it delivered abroad, wants GS to buy something for them inside the US ("buy this for me", "find this cheaper", Hawaii/Alaska/Puerto Rico/APO delivery, stores that won't ship to them), wants to pay with crypto or stablecoins, asks what shipping from the USA to their country costs, or asks about customs duties or import tax on a US order.
 
@@ -70,6 +71,7 @@ Fees: Assisted Purchase is 0% when paid by bank transfer or crypto, otherwise 5%
 - [FAQs](https://globalshopaholics.com/faqs/)
 - [Sign up (free US address)](https://login.globalshopaholics.com/register)
 - [Contact](https://globalshopaholics.com/contact-us/): help@globalshopaholics.com, +1 302 725 0586
+- [Privacy policy (MCP connector)](https://mcp.globalshopaholics.com/privacy)
 `;
 
 const corsJson = { "access-control-allow-origin": "*", "cache-control": "public, max-age=3600" };

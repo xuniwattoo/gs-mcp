@@ -23,5 +23,10 @@
         "192x192"
       ]
     }
-  ]
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "privacyPolicyUrl": "https://mcp.globalshopaholics.com/privacy"
+    }
+  }
 }

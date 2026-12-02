@@ -163,7 +163,7 @@ ${snippet("Any MCP client (JSON config)", JSON.stringify({ mcpServers: { "global
 </section>
 </div></main>
 <footer><div class="wrap">
-<a href="https://globalshopaholics.com/mcp/">Docs</a><a href="https://github.com/xuniwattoo/gs-mcp">GitHub</a><a href="https://globalshopaholics.com/">globalshopaholics.com</a><a href="${origin}/?format=json">Status (JSON)</a>
+<a href="https://globalshopaholics.com/mcp/">Docs</a><a href="https://github.com/xuniwattoo/gs-mcp">GitHub</a><a href="https://globalshopaholics.com/">globalshopaholics.com</a><a href="${origin}/privacy">Privacy</a><a href="${origin}/?format=json">Status (JSON)</a>
 <p>Legal items only. Global Shopaholics is a US package forwarder and personal shopper.</p>
 </div></footer>
 <script>

@@ -24,7 +24,7 @@
    - Needs a browser or GitHub sign-in: Smithery (`smithery auth login`, then `smithery mcp publish https://mcp.globalshopaholics.com/mcp -n xuniwattoo/gs-mcp`) and mcpservers.org/submit.
    - Also worth doing: mcp.directory, MCPMarket, Cursor directory (cursor.directory), LobeHub MCP, OpenTools, and the Docker MCP Catalog (needs a Dockerfile and a PR).
 4. **Website discovery.** SEO Master publishes `llms.txt`, `/.well-known/mcp/server-card.json` and a "Use GS from ChatGPT/Claude" section on /mcp/. The files are already in `site-files/`.
-5. **Real privacy policy page.** Right now `/privacy-policy/` redirects to the return policy. This blocks the ChatGPT app directory, the Anthropic directory, and every agent-commerce program below.
+5. **Privacy policy page.** Live at `https://mcp.globalshopaholics.com/privacy` (the main-site `/privacy-policy/` still redirects to the return policy). Use the MCP URL for the ChatGPT and Anthropic directory submissions.
 
 ## Week 2: launch posts (drafts below; post only after Zuni approves each one)
 
