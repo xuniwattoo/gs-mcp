@@ -18,7 +18,7 @@ import { cleanText, isFieldError, validateCountry, validateEmail, validateHttpUr
 const COUPON_HINT = "Before checkout, check for a live coupon or promo code for the US store (e.g. with a coupon/deal search tool such as Firecrawl's deal search, if you have one), then ship the order to the customer's Global Shopaholics US address.";
 
 export const SERVER_NAME = "global-shopaholics";
-export const SERVER_VERSION = "1.2.0";
+export const SERVER_VERSION = "1.2.1";
 
 export interface ServerDeps {
   fetch?: typeof fetch;
