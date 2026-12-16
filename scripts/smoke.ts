@@ -61,9 +61,9 @@ try {
   ok("track_shipment", text(await client.callTool({ name: "track_shipment", arguments: { tracking_number: "1Z999AA10123456784" } })).carrier === "ups");
 
   if (!external || process.env.SMOKE_LEADS === "1") {
-    const ap = text(await client.callTool({ name: "request_assisted_purchase", arguments: { product_urls: ["https://www.example.com/product/123"], quantity: 1, destination_country: "AO", name: "Smoke Test", email: "smoke@example.com", payment_method: "bank_transfer" } }));
+    const ap = text(await client.callTool({ name: "request_assisted_purchase", arguments: { product_urls: ["https://www.example.com/product/123"], quantity: 1, destination_country: "AO", name: "Smoke Test", email: "smoke@mcptest.globalshopaholics.com", payment_method: "bank_transfer" } }));
     ok("request_assisted_purchase", !!ap.reference_id, `${ap.reference_id} status=${ap.status}`);
-    const sq = text(await client.callTool({ name: "request_shipment_quote", arguments: { destination_country: "SA", contents: "Clothes", packages: [{ weight: 3, unit: "kg" }], needs: ["quote", "customs_paperwork"], name: "Smoke Test", email: "smoke@example.com" } }));
+    const sq = text(await client.callTool({ name: "request_shipment_quote", arguments: { destination_country: "SA", contents: "Clothes", packages: [{ weight: 3, unit: "kg" }], needs: ["quote", "customs_paperwork"], name: "Smoke Test", email: "smoke@mcptest.globalshopaholics.com" } }));
     ok("request_shipment_quote", !!sq.reference_id, `${sq.reference_id} status=${sq.status}`);
     if (!external) ok("lead sink mocked", leads.length === 2 && leads[0].tag === "mcp-assisted-purchase" && leads[1].tag === "mcp-shipping-request", `${leads.length} leads captured by local mock`);
   }

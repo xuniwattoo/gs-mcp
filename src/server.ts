@@ -13,6 +13,7 @@ import { MemoryLimiter, leadLimitMessage, rateLimitMessage, type Limiter, type L
 import { PriceSearchError, searchLowerPrices, type PriceCacheStore } from "./lib/price-search.js";
 import { trackingLinks } from "./lib/tracking.js";
 import type { RatesCacheStore } from "./lib/rates.js";
+import { BLOCKED_MESSAGE, isBlockedEmail, isBlockedIp } from "./lib/blocklist.js";
 import { checkHttpUrl, cleanText, isFieldError, validateCountry, validateEmail, validateHttpUrls, validateName, validatePhone } from "./lib/validate.js";
 
 const COUPON_HINT = "Before checkout, check for a live coupon or promo code for the US store (e.g. with a coupon/deal search tool such as Firecrawl's deal search, if you have one), then ship the order to the customer's Global Shopaholics US address.";
@@ -226,6 +227,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
       if (isFieldError(name)) return fail(name.error);
       const email = validateEmail(a.email);
       if (isFieldError(email)) return fail(email.error);
+      if (isBlockedIp(ip, cfg.blockedIps) || isBlockedEmail(email, cfg.blockedEmailDomains)) return fail(BLOCKED_MESSAGE, { email: GS_CONTACT.email });
       const phone = validatePhone(a.phone);
       if (isFieldError(phone)) return fail(phone.error);
       const dest = validateCountry(a.destination_country);
@@ -285,6 +287,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
       if (isFieldError(name)) return fail(name.error);
       const email = validateEmail(a.email);
       if (isFieldError(email)) return fail(email.error);
+      if (isBlockedIp(ip, cfg.blockedIps) || isBlockedEmail(email, cfg.blockedEmailDomains)) return fail(BLOCKED_MESSAGE, { email: GS_CONTACT.email });
       const phone = validatePhone(a.phone);
       if (isFieldError(phone)) return fail(phone.error);
       const urls = validateHttpUrls(a.product_urls, 20);
@@ -345,6 +348,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
       if (isFieldError(name)) return fail(name.error);
       const email = validateEmail(a.email);
       if (isFieldError(email)) return fail(email.error);
+      if (isBlockedIp(ip, cfg.blockedIps) || isBlockedEmail(email, cfg.blockedEmailDomains)) return fail(BLOCKED_MESSAGE, { email: GS_CONTACT.email });
       const phone = validatePhone(a.phone);
       if (isFieldError(phone)) return fail(phone.error);
       const dest = validateCountry(a.destination_country);
@@ -443,6 +447,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
       if (!btcpayConfigured(cfg)) return fail("Crypto checkout is not available right now.", { email: GS_CONTACT.email, contact: GS_URLS.contact });
       const email = validateEmail(a.email);
       if (isFieldError(email)) return fail(email.error);
+      if (isBlockedIp(ip, cfg.blockedIps) || isBlockedEmail(email, cfg.blockedEmailDomains)) return fail(BLOCKED_MESSAGE, { email: GS_CONTACT.email });
       const description = cleanText(a.description, 200);
       if (!description || description.length < 3) return fail("Description must be 3–200 characters.");
       const reference = cleanText(a.reference, 60);

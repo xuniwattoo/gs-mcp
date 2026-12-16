@@ -32,6 +32,8 @@ export interface Config {
   leadDailyCap: number;
   rateLimitPerHour: number;
   allowedOrigins: string[];
+  blockedEmailDomains: string[];
+  blockedIps: string[];
   publicBaseUrl?: string;
 }
 
@@ -74,6 +76,8 @@ export function loadConfig(env: EnvRecord = {}): Config {
     leadDailyCap: num(env.LEAD_DAILY_CAP, 200),
     rateLimitPerHour: num(env.RATE_LIMIT_PER_HOUR, 30),
     allowedOrigins: list(env.ALLOWED_ORIGINS, ["*"]),
+    blockedEmailDomains: list(env.BLOCKED_EMAIL_DOMAINS, []),
+    blockedIps: list(env.BLOCKED_IPS, []),
     publicBaseUrl: str(env.PUBLIC_BASE_URL),
   };
 }

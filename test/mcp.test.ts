@@ -31,7 +31,7 @@ describe("MCP over web-standard Streamable HTTP", () => {
   it("rate-limits lead tools per IP and points at email / the Assisted Purchase page", async () => {
     const { f, calls } = mockFetch();
     const limiter = new MemoryLimiter(defaultLimiterConfig({ leadPerIpPerHour: 1, leadPerEmailPerDay: 5, leadDailyCap: 10, ratePerIpPerHour: 30 }));
-    const args = { product_urls: ["https://www.amazon.com/dp/B000TEST"], destination_country: "AO", name: "Test Person", email: "t@example.com" };
+    const args = { product_urls: ["https://www.amazon.com/dp/B000TEST"], destination_country: "AO", name: "Test Person", email: "t@mcptest.globalshopaholics.com" };
     const call = () => rpc({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "request_assisted_purchase", arguments: args } }, { fetch: f, limiter, clientKey: "ip1" });
     const a = await call();
     expect(JSON.parse(a.json.result.content[0].text).reference_id).toMatch(/^GSMCP-AP-/);
@@ -45,7 +45,7 @@ describe("MCP over web-standard Streamable HTTP", () => {
   it("rejects invalid lead input before calling sinks or consuming a slot", async () => {
     const { f, calls } = mockFetch();
     const limiter = new MemoryLimiter(defaultLimiterConfig({ leadPerIpPerHour: 1, leadPerEmailPerDay: 1, leadDailyCap: 1, ratePerIpPerHour: 30 }));
-    const base = { destination_country: "AO", name: "Test Person", email: "t@example.com" };
+    const base = { destination_country: "AO", name: "Test Person", email: "t@mcptest.globalshopaholics.com" };
     const badUrl = await rpc({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "request_assisted_purchase", arguments: { ...base, product_urls: ["javascript:alert(1)"] } } }, { fetch: f, limiter, clientKey: "ip-val" });
     expect(badUrl.json.result.isError).toBe(true);
     expect(JSON.parse(badUrl.json.result.content[0].text).error).toMatch(/http or https/i);
@@ -91,7 +91,7 @@ describe("crypto checkout", () => {
     }) as typeof fetch;
     return { f, calls };
   }
-  const good = { amount_usd: 25, description: "Assisted purchase quote", email: "t@example.com", reference: "REF1" };
+  const good = { amount_usd: 25, description: "Assisted purchase quote", email: "t@mcptest.globalshopaholics.com", reference: "REF1" };
   it("creates an invoice with metadata and never leaks the key", async () => {
     const { f, calls } = btcFetch();
     const r = await call("create_crypto_payment", good, { fetch: f, limiter: new MemoryLimiter(defaultLimiterConfig()), clientKey: "c1" });
@@ -101,7 +101,7 @@ describe("crypto checkout", () => {
     expect(out.expires_at).toMatch(/^20/);
     expect(JSON.stringify(r.json)).not.toContain("secretkey123");
     const body = JSON.parse(calls[0].init!.body as string);
-    expect(body).toMatchObject({ amount: "25.00", currency: "USD", metadata: { orderId: "REF1", buyerEmail: "t@example.com", source: "gs-mcp" } });
+    expect(body).toMatchObject({ amount: "25.00", currency: "USD", metadata: { orderId: "REF1", buyerEmail: "t@mcptest.globalshopaholics.com", source: "gs-mcp" } });
     expect((calls[0].init!.headers as any).authorization).toBe("token secretkey123");
   });
   it("rejects over-cap, bad email and unconfigured", async () => {
@@ -128,7 +128,7 @@ describe("crypto checkout", () => {
 });
 
 describe("request_us_purchase", () => {
-  const args = { product_urls: ["https://www.amazon.com/dp/B000TEST"], quantity: 1, find_lower_price: true, ship_to_state: "hi", ship_to_zip: "96815", name: "MCP Test (ignore)", email: "t@example.com" };
+  const args = { product_urls: ["https://www.amazon.com/dp/B000TEST"], quantity: 1, find_lower_price: true, ship_to_state: "hi", ship_to_zip: "96815", name: "MCP Test (ignore)", email: "t@mcptest.globalshopaholics.com" };
   const call = (a: any, deps: any) => rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "request_us_purchase", arguments: a } }, deps, { GHL_API_TOKEN: "x", GHL_LOCATION_ID: "L", GHL_API_BASE: "https://ghl.test" });
   it("tags mcp-us-domestic and price-beat in GHL", async () => {
     const { f, calls } = mockFetch();
