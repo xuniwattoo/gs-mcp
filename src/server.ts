@@ -13,7 +13,7 @@ import { MemoryLimiter, leadLimitMessage, rateLimitMessage, type Limiter, type L
 import { PriceSearchError, searchLowerPrices, type PriceCacheStore } from "./lib/price-search.js";
 import { trackingLinks } from "./lib/tracking.js";
 import type { RatesCacheStore } from "./lib/rates.js";
-import { cleanText, isFieldError, validateCountry, validateEmail, validateHttpUrls, validateName, validatePhone } from "./lib/validate.js";
+import { checkHttpUrl, cleanText, isFieldError, validateCountry, validateEmail, validateHttpUrls, validateName, validatePhone } from "./lib/validate.js";
 
 const COUPON_HINT = "Before checkout, check for a live coupon or promo code for the US store (e.g. with a coupon/deal search tool such as Firecrawl's deal search, if you have one), then ship the order to the customer's Global Shopaholics US address.";
 
@@ -390,6 +390,10 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
       annotations: { title: "Find it cheaper at US stores (compare US prices, save money)", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     },
     async ({ product, current_price_usd }) => {
+      if (/^\s*[a-z][a-z0-9+.\-]*:\/\//i.test(product)) {
+        const chk = checkHttpUrl(product);
+        if (!chk.ok) return fail(`Invalid product URL (must be a public http or https store link on port 80/443): ${chk.reason}.`);
+      }
       if (!cfg.serperApiKey) return fail("Price search is not available right now.", { email: GS_CONTACT.email });
       const lim = await limiter.checkPrice({ ip });
       if (!lim.ok) return fail(`Price search limit reached for this client. Retry in ${lim.retryAfterSec}s, or email ${GS_CONTACT.email} and GS will look for a lower price.`, { retry_after_sec: lim.retryAfterSec });
